@@ -1,12 +1,12 @@
 import type { Metadata } from "next"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
-import { getTranslations, setRequestLocale } from "next-intl/server"
+import { getTranslations } from "next-intl/server"
 
 import { getApartmentReviewsServer } from "@/features/reviews/api/reviews.server"
 import {
-  getReviewRatingFilter,
   getReviewResponseTab,
-  getReviewSortOrder,
+  getPublicReviewRating,
+  getPublicReviewSort,
 } from "@/features/reviews/utils/apartment-review-filters"
 import { getQueryClient } from "@/lib/query/get-query-client"
 import { queryKeys } from "@/lib/query/query-keys"
@@ -33,17 +33,16 @@ export default async function ApartmentReviewsTabPage({
   params,
   searchParams,
 }: ReviewsTabPageProps) {
-  const { locale, apartmentId } = await params
+  const { apartmentId } = await params
   const { filter, rating, sort, page: pageParam } = await searchParams
-  setRequestLocale(locale)
 
   const responseStatus = getReviewResponseTab(filter)
-  const resolvedRating = getReviewRatingFilter(rating)
-  const sortOrder = getReviewSortOrder(sort)
+  const resolvedRating = getPublicReviewRating(rating)
+  const sortOrder = getPublicReviewSort(sort)
   const page = Number(pageParam) || 1
 
   const queryClient = getQueryClient()
-  await queryClient.prefetchQuery({
+  await queryClient.query({
     queryKey: queryKeys.reviews.byApartmentList(
       apartmentId,
       responseStatus,

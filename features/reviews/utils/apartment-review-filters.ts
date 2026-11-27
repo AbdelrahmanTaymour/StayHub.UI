@@ -1,4 +1,5 @@
 import type { QueryParameters } from "@/lib/api/type-utils"
+import type { ReviewResponseStatusFilter } from "@/lib/api/types/reviews"
 
 type Query = QueryParameters<
   "/api/v1/reviews/by-apartment/{apartmentId}",
@@ -38,5 +39,20 @@ export function getPublicReviewSort(
   return (
     PUBLIC_REVIEW_SORT_ORDERS.find((v) => v === value) ??
     DEFAULT_PUBLIC_REVIEW_SORT
+  )
+}
+
+export const REVIEW_RESPONSE_TABS = [
+  "All",
+  "NeedsResponse",
+  "Responded",
+] as const satisfies readonly ReviewResponseStatusFilter[]
+export const DEFAULT_REVIEW_RESPONSE_TAB: ReviewResponseStatusFilter = "All"
+
+export function getReviewResponseTab(
+  value: string | undefined
+): ReviewResponseStatusFilter {
+  return (
+    REVIEW_RESPONSE_TABS.find((v) => v === value) ?? DEFAULT_REVIEW_RESPONSE_TAB
   )
 }

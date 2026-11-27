@@ -11,15 +11,15 @@ import { EmptyState } from "@/components/feedback/EmptyState"
 import { ErrorState } from "@/components/feedback/ErrorState"
 import { useApartmentReviews } from "@/features/reviews/hooks/useApartmentReviews"
 import {
-  DEFAULT_REVIEW_RATING_FILTER,
   DEFAULT_REVIEW_RESPONSE_TAB,
-  DEFAULT_REVIEW_SORT_ORDER,
-  REVIEW_RATING_FILTERS,
   REVIEW_RESPONSE_TABS,
-  REVIEW_SORT_ORDERS,
-  getReviewRatingFilter,
+  DEFAULT_PUBLIC_REVIEW_RATING,
+  DEFAULT_PUBLIC_REVIEW_SORT,
+  PUBLIC_REVIEW_RATING_FILTERS,
+  PUBLIC_REVIEW_SORT_ORDERS,
   getReviewResponseTab,
-  getReviewSortOrder,
+  getPublicReviewRating,
+  getPublicReviewSort,
 } from "@/features/reviews/utils/apartment-review-filters"
 import { ApartmentReviewCard } from "./ApartmentReviewCard"
 import { MessageSquareOff } from "lucide-react"
@@ -37,8 +37,8 @@ export function ApartmentReviewsManager({
   const responseStatus = getReviewResponseTab(
     searchParams.get("filter") ?? undefined
   )
-  const rating = getReviewRatingFilter(searchParams.get("rating") ?? undefined)
-  const sortOrder = getReviewSortOrder(searchParams.get("sort") ?? undefined)
+  const rating = getPublicReviewRating(searchParams.get("rating") ?? undefined)
+  const sortOrder = getPublicReviewSort(searchParams.get("sort") ?? undefined)
   const page = Number(searchParams.get("page")) || 1
 
   const { data, isPending, isPlaceholderData, isError, refetch } =
@@ -68,8 +68,8 @@ export function ApartmentReviewsManager({
           <SortSelect
             label={t("ratingFilterLabel")}
             paramName="rating"
-            defaultValue={DEFAULT_REVIEW_RATING_FILTER}
-            options={REVIEW_RATING_FILTERS.map((value) => ({
+            defaultValue={DEFAULT_PUBLIC_REVIEW_RATING}
+            options={PUBLIC_REVIEW_RATING_FILTERS.map((value) => ({
               value,
               label: t(`ratingFilters.${value}`),
             }))}
@@ -77,8 +77,8 @@ export function ApartmentReviewsManager({
           <SortSelect
             label={t("sortLabel")}
             paramName="sort"
-            defaultValue={DEFAULT_REVIEW_SORT_ORDER}
-            options={REVIEW_SORT_ORDERS.map((value) => ({
+            defaultValue={DEFAULT_PUBLIC_REVIEW_SORT}
+            options={PUBLIC_REVIEW_SORT_ORDERS.map((value) => ({
               value,
               label: t(`sorts.${value}`),
             }))}
