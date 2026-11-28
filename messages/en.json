@@ -26,7 +26,7 @@
     },
     "chat": {
       "messageHost": "Message host",
-      "loginToMessage": "سجّل الدخول للتواصل مع هذا المضيف."
+      "loginToMessage": "Log in to contact this host."
     },
     "unsavedChanges": {
       "message": "You have unsaved changes.",
@@ -678,7 +678,7 @@
   },
   "apartmentManage": {
     "pageTitle": "Edit Apartment",
-    "pageDescription": "Update property details manage impcomming bookings, and maintenance tickets.",
+    "pageDescription": "Update property details, manage incoming bookings, and track maintenance tickets.",
     "breadcrumbApartments": "My Apartments",
     "fallbackTitle": "Apartment",
     "statusActiveLabel": "Apartment is active",
@@ -758,8 +758,8 @@
       "pageTitle": "Amenities Manager",
       "pageDescription": "Configure the standard amenities offered at your property.",
       "updateErrorToast": "Couldn't update amenities. Please try again.",
-      "AddedToast": "Added {amenity} successfully",
-      "RemovedToast": "Removed {amenity} successfully"
+      "addedToast": "Added {amenity} successfully",
+      "removedToast": "Removed {amenity} successfully"
     },
     "images": {
       "pageTitle": "Image Manager",

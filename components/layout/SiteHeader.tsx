@@ -68,7 +68,7 @@ export function SiteHeader() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 w-full border-b border-border bg-background">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
         <Link href="/" className="flex items-center gap-1.5 text-tertiary">
           <Building2 className="h-6.5 w-6.5" aria-hidden="true" />
           <span className="text-xl font-semibold tracking-tight text-foreground">
@@ -99,7 +99,7 @@ export function SiteHeader() {
             })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 shrink items-center gap-1.5 sm:gap-3">
           <LanguageSwitcher />
           <ThemeToggle />
 
@@ -193,18 +193,22 @@ export function SiteHeader() {
               </DropdownMenu>
             </div>
           ) : (
-            <div className="flex items-center gap-2 border-s border-border ps-3">
+            <div className="flex min-w-0 items-center gap-1.5 border-s border-border ps-2 sm:gap-2 sm:ps-3">
               <Link
                 href="/login"
                 className={cn(
-                  buttonVariants({ variant: "outline", size: "sm" })
+                  buttonVariants({ variant: "outline", size: "sm" }),
+                  "px-2.5 text-xs sm:px-4 sm:text-sm"
                 )}
               >
                 {t("login")}
               </Link>
               <Link
                 href="/register"
-                className={cn(buttonVariants({ size: "sm" }))}
+                className={cn(
+                  buttonVariants({ size: "sm" }),
+                  "px-2.5 text-xs sm:px-4 sm:text-sm"
+                )}
               >
                 {t("register")}
               </Link>

@@ -125,12 +125,12 @@
       "maintenanceRequestCreated": "طلب صيانة جديد",
       "maintenanceRequestUpdate": "تحديث الصيانة",
       "staffAssignmentCreated": "تم تعيين موظف",
-      "staffAssignmentRoleChanged": "تم تغير الوظيفة"
+      "staffAssignmentRoleChanged": "تم تغيير الوظيفة"
     }
   },
   "home": {
     "metaTitle": "StayHub — احجز إقامتك القادمة",
-    "metaDescription": "كتشف شققًا مميزة وإقامات قصيرة مختارة بعناية مع أفضل المضيفين.",
+    "metaDescription": "اكتشف شققًا مميزة وإقامات قصيرة مختارة بعناية مع أفضل المضيفين.",
     "heroLineOne": "وجهتك المفضلـة القادمة",
     "heroLineTwo": "بانتظارك في أي وقت",
     "heroSubtitle": "منازل راقية، ومضيفون متميزون، وتجارب إقامة لا تُنسى.",
@@ -403,7 +403,7 @@
     "pageDescription": "تابع حجوزاتك القادمة وإقاماتك السابقة.",
     "cancelledToast": "تم إلغاء الحجز",
     "untitledApartment": "إقامة بدون اسم",
-    "nights": "({count, plural, one {ليلة واحدة} two {ليلتان} few {# ليالٍ} many {# ليلة} other {# ليلة}})",
+    "nights": "{count, plural, one {ليلة واحدة} two {ليلتان} few {# ليالٍ} many {# ليلة} other {# ليلة}}",
     "perNight": "{amount} / الليلة",
     "total": "الإجمالي: {amount}",
     "viewDetails": "عرض التفاصيل",
@@ -616,9 +616,9 @@
       "percent": "{value}٪",
       "vsLastMonth": "مقارنة بالشهر الماضي",
       "monthToDateRevenue": "الإيرادات منذ بداية الشهر",
-      "netPayoutTarget": "صافي الارباح",
+      "netPayoutTarget": "صافي الأرباح المستهدف",
       "pendingBookings": "الحجوزات الواردة المعلّقة",
-      "review": "بإنتظار موفقتك"
+      "review": "بانتظار موافقتك"
     },
     "table": {
       "filterLabel": "تصفية الشقق",
@@ -643,7 +643,7 @@
       "managePhotos": "إدارة الصور",
       "manageAmenities": "إدارة المرافق",
       "availability": "التوفر",
-      "staffAssignments": "تعين موظف",
+      "staffAssignments": "تعيين موظف",
       "untitled": "شقة بدون اسم",
       "empty": "لا توجد شقق مطابقة لعوامل التصفية."
     },
@@ -677,7 +677,7 @@
   },
   "apartmentManage": {
     "pageTitle": "تعديل الشقة",
-    "pageDescription": "حدّث تفاصيل العقار والأسعار، وادارة الححوزات القادمة، ومتابعة عمليات الصيانة.",
+    "pageDescription": "حدّث تفاصيل العقار والأسعار، وأدر الحجوزات الواردة، وتابع طلبات الصيانة.",
     "breadcrumbApartments": "شققي",
     "fallbackTitle": "الشقة",
     "statusActiveLabel": "الشقة نشطة",
@@ -757,8 +757,8 @@
       "pageTitle": "إدارة المرافق",
       "pageDescription": "حدّد المرافق القياسية المتوفرة في عقارك.",
       "updateErrorToast": "تعذّر تحديث المرافق. حاول مرة أخرى.",
-      "AddedToast": "تمت إضافة {amenity}",
-      "RemovedToast": "تمت إزالة {amenity}"
+      "addedToast": "تمت إضافة {amenity}",
+      "removedToast": "تمت إزالة {amenity}"
     },
     "images": {
       "pageTitle": "إدارة الصور",
@@ -797,7 +797,7 @@
     "staff": {
       "pageTitle": "تعيينات الموظفين",
       "pageDescription": "عيّن مديرين وعمال نظافة وصيانة لهذه الشقة.",
-      "staffCount": "{count, plural, one {# موظف} other {# موظفين}}",
+      "staffCount": "{count, plural, one {موظف واحد} two {موظفان} few {# موظفين} many {# موظفًا} other {# موظف}}",
       "assignCardTitle": "تعيين موظف",
       "assignCardDescription": "ابحث بالبريد الإلكتروني عن حساب موجود، أو ادعُ شخصًا جديدًا.",
       "emailLabel": "البريد الإلكتروني",

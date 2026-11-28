@@ -1,5 +1,6 @@
-import { useTranslations } from "next-intl"
+"use client"
 
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
@@ -28,19 +29,30 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
 export function GoogleAuthButton() {
   const t = useTranslations("auth")
 
+  function handleClick() {
+    const redirectUri = `${window.location.origin}/auth/callback`
+    const params = new URLSearchParams({
+      client_id: process.env.NEXT_PUBLIC_KEYCLOAK_AUTH_CLIENT_ID!,
+      redirect_uri: redirectUri,
+      response_type: "code",
+      scope: "openid email",
+      kc_idp_hint: "google",
+      prompt: "select_account",
+    })
+
+    const authUrl = `${process.env.NEXT_PUBLIC_KEYCLOAK_ISSUER}/protocol/openid-connect/auth?${params.toString()}`
+    window.location.assign(authUrl)
+  }
+
   return (
-    <div className="flex flex-col items-center gap-1.5">
-      <Button
-        type="button"
-        variant="outline"
-        className="w-full gap-2"
-        disabled
-        aria-disabled="true"
-      >
-        <GoogleIcon className="size-4" />
-        {t("continueWithGoogle")}
-      </Button>
-      <p className="text-xs text-foreground">{t("googleComingSoon")}</p>
-    </div>
+    <Button
+      type="button"
+      variant="outline"
+      className="w-full gap-2"
+      onClick={handleClick}
+    >
+      <GoogleIcon className="size-4" />
+      {t("continueWithGoogle")}
+    </Button>
   )
 }

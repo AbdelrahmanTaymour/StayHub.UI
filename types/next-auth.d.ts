@@ -6,6 +6,7 @@ declare module "next-auth" {
     avatarUrl?: string | null
     accessToken: string
     refreshToken: string
+    idToken: string
     accessTokenExpires: number
   }
 

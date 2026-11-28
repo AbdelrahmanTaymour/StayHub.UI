@@ -3029,6 +3029,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/oauth/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StayHub.Api.Endpoints.Users.ExchangeOAuthCodeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StayHub.Application.Abstractions.Authentication.AccessTokenResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Microsoft.AspNetCore.Http.HttpValidationProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Microsoft.AspNetCore.Mvc.ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/refresh-token": {
         parameters: {
             query?: never;
@@ -3654,6 +3711,10 @@ export interface components {
         "StayHub.Api.Endpoints.Reviews.CreateReviewResponseRequest": {
             comment?: string | null;
         };
+        "StayHub.Api.Endpoints.Users.ExchangeOAuthCodeRequest": {
+            code?: string | null;
+            redirectUri?: string | null;
+        };
         "StayHub.Api.Endpoints.Users.ForgotPasswordRequest": {
             email?: string | null;
         };
@@ -3686,6 +3747,7 @@ export interface components {
             refreshToken?: string | null;
             /** Format: int32 */
             expiresInSeconds?: number;
+            idToken?: string | null;
         };
         "StayHub.Application.Apartments.GetApartment.AddressResponse": {
             country?: string | null;

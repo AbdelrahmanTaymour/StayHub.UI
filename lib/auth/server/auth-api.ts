@@ -10,6 +10,7 @@ import { credentialsSchema } from "../shared/credentials-schema"
 import { decodeAccessToken } from "../shared/decode-jwt"
 import {
   AuthRequestError,
+  exchangeOAuthCode,
   getLoggedInUser,
   login,
   refreshAccessToken,
@@ -59,6 +60,7 @@ export const {
             avatarUrl: me.avatarUrl,
             accessToken: res.accessToken,
             refreshToken: res.refreshToken,
+            idToken: res.idToken ?? "",
             accessTokenExpires: Date.now() + res.expiresInSeconds * 1000,
           }
         } catch (error) {
@@ -78,17 +80,63 @@ export const {
         }
       },
     }),
+
+    Credentials({
+      id: "oauth-code",
+      name: "oauth-code",
+      credentials: { code: {}, redirectUri: {} },
+      async authorize(credentials) {
+        try {
+          const code = credentials?.code as string | undefined
+          const redirectUri = credentials?.redirectUri as string | undefined
+          if (!code || !redirectUri) {
+            console.error("[auth] oauth-code missing code or redirectUri", {
+              code,
+              redirectUri,
+            })
+            return null
+          }
+
+          const res = await exchangeOAuthCode({ code, redirectUri })
+
+          if (!res.accessToken || !res.refreshToken || !res.expiresInSeconds) {
+            return null
+          }
+
+          const payload = decodeAccessToken(res.accessToken)
+          const me = await getLoggedInUser(res.accessToken)
+          const role =
+            me.role === "Admin" || me.role === "Guest" ? me.role : "Guest"
+
+          return {
+            id: me.id,
+            email: payload.email,
+            role,
+            fullName: `${me.firstName} ${me.lastName}`,
+            avatarUrl: me.avatarUrl,
+            accessToken: res.accessToken,
+            refreshToken: res.refreshToken,
+            idToken: res.idToken ?? "",
+            accessTokenExpires: Date.now() + res.expiresInSeconds * 1000,
+          }
+        } catch (error) {
+          console.error("[auth] oauth-code exchange failed:", error)
+          return null
+        }
+      },
+    }),
   ],
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
         return {
           ...token,
-          id: user.id, // ✅ Save the database id into the token
+          id: user.id,
           role: user.role,
           avatarUrl: user.avatarUrl,
           accessToken: user.accessToken,
           refreshToken: user.refreshToken,
+          idToken: user.idToken,
           accessTokenExpires: user.accessTokenExpires,
           error: undefined,
         }
@@ -104,7 +152,6 @@ export const {
     async session({ session, token }) {
       session.error = token.error
       if (session.user) {
-        // ✅ Use token.id (which is your database id) instead of token.sub
         session.user.id = (token.id as string) || (token.sub as string)
         session.user.role = token.role
         session.user.avatarUrl = token.avatarUrl

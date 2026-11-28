@@ -12,7 +12,21 @@ export function useLogout() {
     try {
       setIsPending(true)
       queryClient.clear()
-      await signOut({ callbackUrl: "/" })
+
+      const idTokenRes = await fetch("/api/auth/id-token").then((r) => r.json())
+
+      await fetch("/api/auth/custom-logout", { method: "POST" }).catch(() => {})
+      await signOut({ redirect: false })
+
+      const params = new URLSearchParams({
+        client_id: process.env.NEXT_PUBLIC_KEYCLOAK_AUTH_CLIENT_ID!,
+        post_logout_redirect_uri: window.location.origin,
+      })
+      if (idTokenRes.idToken) {
+        params.set("id_token_hint", idTokenRes.idToken)
+      }
+
+      window.location.href = `${process.env.NEXT_PUBLIC_KEYCLOAK_ISSUER}/protocol/openid-connect/logout?${params.toString()}`
     } finally {
       setIsPending(false)
     }

@@ -1,4 +1,8 @@
-import { LogInUserRequest, AccessTokenResponse } from "@/lib/api/types/auth"
+import {
+  LogInUserRequest,
+  AccessTokenResponse,
+  ExchangeOAuthCodeRequest,
+} from "@/lib/api/types/auth"
 import { LoggedInUserResponse } from "@/lib/api/types/users"
 
 const baseUrl = process.env.INTERNAL_API_URL
@@ -28,6 +32,10 @@ export function login(body: LogInUserRequest) {
   return postJson<AccessTokenResponse>("/api/v1/users/login", body)
 }
 
+export function exchangeOAuthCode(body: ExchangeOAuthCodeRequest) {
+  return postJson<AccessTokenResponse>("/api/v1/users/oauth/callback", body)
+}
+
 export function refreshAccessToken(body: { refreshToken: string }) {
   return postJson<AccessTokenResponse>("/api/v1/users/refresh-token", body)
 }
@@ -41,4 +49,21 @@ export async function getLoggedInUser(accessToken: string) {
     throw new AuthRequestError(res.status, "Failed to fetch current user")
   }
   return res.json() as LoggedInUserResponse
+}
+
+export function logoutUser(
+  accessToken: string,
+  body: { refreshToken: string }
+) {
+  return fetch(`${baseUrl}/api/v1/users/logout`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify(body),
+    cache: "no-store",
+  }).then((res) => {
+    if (!res.ok) throw new AuthRequestError(res.status, "Logout failed")
+  })
 }

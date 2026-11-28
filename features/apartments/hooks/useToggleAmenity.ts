@@ -51,8 +51,8 @@ export function useToggleAmenity(apartmentId: string) {
     },
     successMessage(_, variables) {
       return variables.enabled
-        ? t("AddedToast", { amenity: variables.amenity })
-        : t("RemovedToast", { amenity: variables.amenity })
+        ? t("addedToast", { amenity: variables.amenity })
+        : t("removedToast", { amenity: variables.amenity })
     },
     onError: (_err, _vars, previous) => {
       queryClient.setQueryData<ApartmentAmenitiesResponse>(detailKey, (data) =>

@@ -10,6 +10,9 @@ export type RegisterUserRequest =
 export type LogInUserRequest =
   Schemas["StayHub.Api.Endpoints.Users.LogInUserRequest"]
 
+export type ExchangeOAuthCodeRequest =
+  Schemas["StayHub.Api.Endpoints.Users.ExchangeOAuthCodeRequest"]
+
 export type AccessTokenResponse =
   Schemas["StayHub.Application.Abstractions.Authentication.AccessTokenResponse"]
 

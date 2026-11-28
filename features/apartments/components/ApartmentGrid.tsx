@@ -20,7 +20,12 @@ export function ApartmentGrid({
   className,
 }: ApartmentGridProps) {
   return (
-    <ul className={cn("grid gap-6 sm:grid-cols-2 xl:grid-cols-4", className)}>
+    <ul
+      className={cn(
+        "grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4",
+        className
+      )}
+    >
       {apartments.map((apartment, index) => (
         <li key={apartment.id}>
           <ApartmentCard
