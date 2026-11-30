@@ -4,6 +4,7 @@ import { redirect } from "next/navigation"
 
 import { auth } from "@/lib/auth/server/auth-api"
 import { Locale } from "@/i18n/routing"
+import { getServerAccessToken } from "./server-access-token"
 
 /**
  * Proxy checks are optimistic. This layout-level guard is the real security boundary, so call it from each protected route group's layout
@@ -38,6 +39,12 @@ export async function requireSession({
   const session = await auth()
 
   if (!session?.user || session.error) {
+    redirect(`/${locale}/login`)
+  }
+
+  // Ensures expired tokens are rotated before rendering protected pages.
+  const accessToken = await getServerAccessToken()
+  if (!accessToken) {
     redirect(`/${locale}/login`)
   }
 

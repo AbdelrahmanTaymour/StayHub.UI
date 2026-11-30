@@ -1,15 +1,9 @@
 import NextAuth from "next-auth"
-import { getToken } from "next-auth/jwt"
 import createMiddleware from "next-intl/middleware"
-import { NextRequest, NextResponse } from "next/server"
+import { NextResponse } from "next/server"
 
 import { routing } from "@/i18n/routing"
-import { refreshTokenRotation } from "@/lib/auth/server/auth-api"
-import {
-  ACCESS_TOKEN_HEADER,
-  TOKEN_EXPIRY_SKEW_MS,
-} from "@/lib/auth/shared/access-token"
-import { authConfig, SECURE_COOKIES } from "@/lib/auth/shared/auth.config"
+import { authConfig } from "@/lib/auth/shared/auth.config"
 import {
   getLocale,
   isProtectedPath,
@@ -19,8 +13,11 @@ import {
 const { auth } = NextAuth(authConfig)
 const intlMiddleware = createMiddleware(routing)
 
-export default auth(async (req) => {
+export default auth((req) => {
   const { pathname, search, origin } = req.nextUrl
+
+  // Let next-intl handle locale redirects/rewrites first so locale paths resolve cleanly.
+  const intlResponse = intlMiddleware(req)
 
   if (isProtectedPath(pathname) && (!req.auth || req.auth.error)) {
     const loginUrl = new URL(`/${getLocale(pathname)}/login`, origin)
@@ -28,26 +25,7 @@ export default auth(async (req) => {
     return NextResponse.redirect(loginUrl)
   }
 
-  // Never trust a client-sent copy of the internal header.
-  const headers = new Headers(req.headers)
-  headers.delete(ACCESS_TOKEN_HEADER)
-
-  const token = await getToken({
-    req,
-    secret: process.env.AUTH_SECRET,
-    secureCookie: SECURE_COOKIES,
-  })
-
-  if (token && !token.error) {
-    const usable =
-      Date.now() < token.accessTokenExpires - TOKEN_EXPIRY_SKEW_MS
-        ? token
-        : await refreshTokenRotation(token)
-
-    if (!usable.error) headers.set(ACCESS_TOKEN_HEADER, usable.accessToken)
-  }
-
-  return intlMiddleware(new NextRequest(req, { headers }))
+  return intlResponse
 })
 
 export const config = {

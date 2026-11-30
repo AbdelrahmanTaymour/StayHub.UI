@@ -5,6 +5,7 @@ import Credentials from "next-auth/providers/credentials"
 import type { JWT } from "next-auth/jwt"
 import { ZodError } from "zod"
 
+import { TOKEN_EXPIRY_SKEW_MS } from "../shared/access-token"
 import { authConfig } from "../shared/auth.config"
 import { credentialsSchema } from "../shared/credentials-schema"
 import { decodeAccessToken } from "../shared/decode-jwt"
@@ -16,11 +17,10 @@ import {
   refreshAccessToken,
 } from "@/features/auth/api/auth.server"
 
-const TOKEN_EXPIRY_SKEW_MS = 10_000
 const REFRESH_REUSE_WINDOW_MS = 30_000
 
-// Keyed by the refresh token that was used. Concurrent and slightly late callers
-// reuse the first result, so a rotated refresh token is never replayed.
+// Deduplicates concurrent and back-to-back rotations for the same refresh token
+// so single-use Keycloak refresh tokens are never replayed.
 const recentRefreshes = new Map<
   string,
   { promise: Promise<JWT>; expiresAt: number }
@@ -42,7 +42,6 @@ export const {
             await credentialsSchema.parseAsync(credentials)
 
           const res = await login({ email, password })
-
           if (!res.accessToken || !res.refreshToken || !res.expiresInSeconds) {
             return null
           }
@@ -64,7 +63,6 @@ export const {
             accessTokenExpires: Date.now() + res.expiresInSeconds * 1000,
           }
         } catch (error) {
-          // Wrong credentials and validation failures are expected; only outages are logged.
           if (error instanceof AuthRequestError && error.status >= 500) {
             console.error("[auth] backend unavailable during sign-in", {
               status: error.status,
@@ -98,7 +96,6 @@ export const {
           }
 
           const res = await exchangeOAuthCode({ code, redirectUri })
-
           if (!res.accessToken || !res.refreshToken || !res.expiresInSeconds) {
             return null
           }
@@ -142,7 +139,12 @@ export const {
         }
       }
 
-      if (Date.now() < token.accessTokenExpires - TOKEN_EXPIRY_SKEW_MS) {
+      if (token.error) {
+        return token
+      }
+
+      const expiresAt = Number(token.accessTokenExpires ?? 0)
+      if (Date.now() < expiresAt - TOKEN_EXPIRY_SKEW_MS) {
         return token
       }
 
@@ -161,25 +163,49 @@ export const {
   },
 })
 
+export function isTokenExpiringSoon(token: JWT): boolean {
+  const expiresAt = Number(token.accessTokenExpires ?? 0)
+  return Date.now() >= expiresAt - TOKEN_EXPIRY_SKEW_MS
+}
+
 export function refreshTokenRotation(token: JWT): Promise<JWT> {
   const now = Date.now()
 
   for (const [key, entry] of recentRefreshes) {
-    if (entry.expiresAt <= now) recentRefreshes.delete(key)
+    if (entry.expiresAt <= now) {
+      recentRefreshes.delete(key)
+    }
   }
 
-  const cached = recentRefreshes.get(token.refreshToken)
-  if (cached) return cached.promise
+  const refreshKey =
+    typeof token.refreshToken === "string" && token.refreshToken.length > 0
+      ? token.refreshToken
+      : String(token.sub ?? "")
+
+  if (refreshKey) {
+    const cached = recentRefreshes.get(refreshKey)
+    if (cached && cached.expiresAt > now) {
+      return cached.promise
+    }
+  }
 
   const promise = performRefresh(token)
-  recentRefreshes.set(token.refreshToken, {
-    promise,
-    expiresAt: now + REFRESH_REUSE_WINDOW_MS,
-  })
+
+  if (refreshKey) {
+    recentRefreshes.set(refreshKey, {
+      promise,
+      expiresAt: now + REFRESH_REUSE_WINDOW_MS,
+    })
+  }
+
   return promise
 }
 
 async function performRefresh(token: JWT): Promise<JWT> {
+  if (!token.refreshToken) {
+    return { ...token, error: "RefreshAccessTokenError" }
+  }
+
   try {
     const res = await refreshAccessToken({
       refreshToken: token.refreshToken,
