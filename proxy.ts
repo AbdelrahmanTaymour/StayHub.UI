@@ -16,16 +16,13 @@ const intlMiddleware = createMiddleware(routing)
 export default auth((req) => {
   const { pathname, search, origin } = req.nextUrl
 
-  // Let next-intl handle locale redirects/rewrites first so locale paths resolve cleanly.
-  const intlResponse = intlMiddleware(req)
-
   if (isProtectedPath(pathname) && (!req.auth || req.auth.error)) {
     const loginUrl = new URL(`/${getLocale(pathname)}/login`, origin)
     loginUrl.searchParams.set("from", `${stripLocale(pathname)}${search}`)
     return NextResponse.redirect(loginUrl)
   }
 
-  return intlResponse
+  return intlMiddleware(req)
 })
 
 export const config = {
