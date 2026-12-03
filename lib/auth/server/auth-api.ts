@@ -17,10 +17,8 @@ import {
   refreshAccessToken,
 } from "@/features/auth/api/auth.server"
 
-const REFRESH_REUSE_WINDOW_MS = 30_000
+const REFRESH_SUCCESS_CACHE_MS = 5_000
 
-// Deduplicates concurrent and back-to-back rotations for the same refresh token
-// so single-use Keycloak refresh tokens are never replayed.
 const recentRefreshes = new Map<
   string,
   { promise: Promise<JWT>; expiresAt: number }
@@ -189,12 +187,28 @@ export function refreshTokenRotation(token: JWT): Promise<JWT> {
     }
   }
 
-  const promise = performRefresh(token)
+  const promise = performRefresh(token).then((result) => {
+    if (result.error) {
+      if (refreshKey) {
+        recentRefreshes.delete(refreshKey)
+      }
+      return result
+    }
+
+    if (refreshKey) {
+      recentRefreshes.set(refreshKey, {
+        promise: Promise.resolve(result),
+        expiresAt: Date.now() + REFRESH_SUCCESS_CACHE_MS,
+      })
+    }
+
+    return result
+  })
 
   if (refreshKey) {
     recentRefreshes.set(refreshKey, {
       promise,
-      expiresAt: now + REFRESH_REUSE_WINDOW_MS,
+      expiresAt: now + REFRESH_SUCCESS_CACHE_MS,
     })
   }
 
