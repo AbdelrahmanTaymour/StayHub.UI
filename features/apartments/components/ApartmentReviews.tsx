@@ -28,7 +28,7 @@ export function ApartmentReviews({
 
   return (
     <Card as="section" aria-labelledby="apartment-reviews-heading">
-      <div className="flex flex-col gap-2">
+      <div className="flex items-center justify-between gap-2">
         <h2
           id="apartment-reviews-heading"
           className="text-lg font-semibold text-foreground"
@@ -38,38 +38,42 @@ export function ApartmentReviews({
         <RatingSummary rating={rating} reviewCount={reviewCount} />
       </div>
 
+      <hr />
+
       {reviews.length === 0 ? (
         <p className="text-sm text-foreground">{t("empty")}</p>
       ) : (
         <ul className="flex flex-col gap-6">
           {reviews.map((review) => (
             <li key={review.id} className="flex flex-col gap-3">
-              <div className="flex items-center gap-3">
-                <Avatar className="size-10">
-                  <AvatarImage
-                    src={review.reviewerAvatarUrl ?? undefined}
-                    alt=""
-                  />
-                  <AvatarFallback>
-                    <User aria-hidden="true" className="size-5" />
-                  </AvatarFallback>
-                </Avatar>
-                <div className="min-w-0">
-                  <h3 className="font-medium text-foreground">
-                    {review.reviewerName ?? t("anonymousGuest")}
-                  </h3>
-                  {review.createdOnUtc ? (
-                    <time
-                      dateTime={review.createdOnUtc}
-                      className="text-sm text-foreground"
-                    >
-                      {formatDate(review.createdOnUtc, locale)}
-                    </time>
-                  ) : null}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-3">
+                  <Avatar className="size-10">
+                    <AvatarImage
+                      src={review.reviewerAvatarUrl ?? undefined}
+                      alt=""
+                    />
+                    <AvatarFallback>
+                      <User aria-hidden="true" className="size-5" />
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0">
+                    <h3 className="font-medium text-foreground">
+                      {review.reviewerName ?? t("anonymousGuest")}
+                    </h3>
+                    {review.createdOnUtc ? (
+                      <time
+                        dateTime={review.createdOnUtc}
+                        className="text-sm text-foreground"
+                      >
+                        {formatDate(review.createdOnUtc, locale)}
+                      </time>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
 
-              <StarRating value={review.rating ?? 0} />
+                <StarRating value={review.rating ?? 0} />
+              </div>
 
               {review.comment ? (
                 <p className="text-sm leading-relaxed text-foreground">
